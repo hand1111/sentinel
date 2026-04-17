@@ -1,0 +1,500 @@
+{
+  "version": "0.4.1",
+  "name": "sentinel",
+  "instructions": [
+    {
+      "name": "initialize",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "protectedProgram",
+          "type": "publicKey"
+        },
+        {
+          "name": "rateLimit",
+          "type": {
+            "option": {
+              "defined": "RateLimitParams"
+            }
+          }
+        },
+        {
+          "name": "breaker",
+          "type": {
+            "option": {
+              "defined": "BreakerParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "updateConfig",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": false,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "rateLimit",
+          "type": {
+            "option": {
+              "defined": "RateLimitParams"
+            }
+          }
+        },
+        {
+          "name": "breaker",
+          "type": {
+            "option": {
+              "defined": "BreakerParams"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "checkRate",
+      "accounts": [
+        {
+          "name": "payer",
+          "isMut": true,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": false,
+          "isSigner": false
+        },
+        {
+          "name": "userRate",
+          "isMut": true,
+          "isSigner": false
+        },
+        {
+          "name": "systemProgram",
+          "isMut": false,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "currentTvl",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "checkBreaker",
+      "accounts": [
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "currentTvl",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "trip",
+      "accounts": [
+        {
+          "name": "watcher",
+          "isMut": false,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "currentTvl",
+          "type": "u64"
+        },
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "resume",
+      "accounts": [
+        {
+          "name": "authority",
+          "isMut": false,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "updateSnapshot",
+      "accounts": [
+        {
+          "name": "cranker",
+          "isMut": false,
+          "isSigner": true
+        },
+        {
+          "name": "config",
+          "isMut": true,
+          "isSigner": false
+        }
+      ],
+      "args": [
+        {
+          "name": "currentTvl",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "SentinelConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "publicKey"
+          },
+          {
+            "name": "protectedProgram",
+            "type": "publicKey"
+          },
+          {
+            "name": "status",
+            "type": "u8"
+          },
+          {
+            "name": "rateLimit",
+            "type": {
+              "defined": "RateLimitParams"
+            }
+          },
+          {
+            "name": "breaker",
+            "type": {
+              "defined": "BreakerParams"
+            }
+          },
+          {
+            "name": "tvlSnapshots",
+            "type": {
+              "array": [
+                {
+                  "defined": "TvlSnapshot"
+                },
+                16
+              ]
+            }
+          },
+          {
+            "name": "snapshotHead",
+            "type": "u8"
+          },
+          {
+            "name": "tripCount",
+            "type": "u32"
+          },
+          {
+            "name": "lastTripSlot",
+            "type": "u64"
+          },
+          {
+            "name": "totalProtectedValue",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "UserRateState",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "publicKey"
+          },
+          {
+            "name": "sentinelConfig",
+            "type": "publicKey"
+          },
+          {
+            "name": "windowStart",
+            "type": "i64"
+          },
+          {
+            "name": "withdrawnInWindow",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "types": [
+    {
+      "name": "TvlSnapshot",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "slot",
+            "type": "u64"
+          },
+          {
+            "name": "unixTimestamp",
+            "type": "i64"
+          },
+          {
+            "name": "tvlLamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RateLimitParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "windowSeconds",
+            "type": "u32"
+          },
+          {
+            "name": "maxPctPerWalletBps",
+            "type": "u16"
+          },
+          {
+            "name": "maxPctPerTxBps",
+            "type": "u16"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BreakerParams",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "tvlDropBps",
+            "type": "u16"
+          },
+          {
+            "name": "tvlWindowSeconds",
+            "type": "u32"
+          },
+          {
+            "name": "priceDeviationBps",
+            "type": "u16"
+          },
+          {
+            "name": "concurrentLargeWithdrawals",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "BreakerInitialized",
+      "fields": [
+        {
+          "name": "config",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "protectedProgram",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "authority",
+          "type": "publicKey",
+          "index": false
+        }
+      ]
+    },
+    {
+      "name": "BreakerTripped",
+      "fields": [
+        {
+          "name": "config",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "protectedProgram",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "trigger",
+          "type": "string",
+          "index": false
+        },
+        {
+          "name": "tvlAtTrip",
+          "type": "u64",
+          "index": false
+        },
+        {
+          "name": "slot",
+          "type": "u64",
+          "index": false
+        }
+      ]
+    },
+    {
+      "name": "BreakerResumed",
+      "fields": [
+        {
+          "name": "config",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "protectedProgram",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "resumedBy",
+          "type": "publicKey",
+          "index": false
+        }
+      ]
+    },
+    {
+      "name": "WithdrawalRateLimited",
+      "fields": [
+        {
+          "name": "config",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "wallet",
+          "type": "publicKey",
+          "index": false
+        },
+        {
+          "name": "requested",
+          "type": "u64",
+          "index": false
+        },
+        {
+          "name": "allowed",
+          "type": "u64",
+          "index": false
+        }
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "RateLimited",
+      "msg": "Withdrawal exceeds per-wallet rate limit for the current window."
+    },
+    {
+      "code": 6001,
+      "name": "TxTooLarge",
+      "msg": "Single transaction exceeds maximum allowed percentage of TVL."
+    },
+    {
+      "code": 6002,
+      "name": "CircuitTripped",
+      "msg": "Circuit breaker has been tripped — all withdrawals paused."
+    },
+    {
+      "code": 6003,
+      "name": "NotTripped",
+      "msg": "Protocol is not in tripped state."
+    },
+    {
+      "code": 6004,
+      "name": "AlreadyTripped",
+      "msg": "Protocol is already tripped."
+    },
+    {
+      "code": 6005,
+      "name": "AlreadyActive",
+      "msg": "Protocol is already active."
+    },
+    {
+      "code": 6006,
+      "name": "Unauthorized",
+      "msg": "Only the authority may perform this action."
+    },
+    {
+      "code": 6007,
+      "name": "TvlDropExceeded",
+      "msg": "TVL drop exceeds breaker threshold."
+    },
+    {
+      "code": 6008,
+      "name": "InvalidParam",
+      "msg": "Invalid parameter value."
+    }
+  ],
+  "metadata": {
+    "address": "7usDJL9mqBuhSJXmtZM2GoFHtWTEqccJJTXYLTxyGtkh"
+  }
+}
