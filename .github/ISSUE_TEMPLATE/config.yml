@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://yaka-sable.vercel.app/docs
+    about: Read the documentation before opening an issue
+  - name: Website
+    url: https://yaka-sable.vercel.app
+    about: Visit the project website

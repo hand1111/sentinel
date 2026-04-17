@@ -1,0 +1,33 @@
+[toolchain]
+anchor_version = "1.0.0"
+solana_version = "3.1.13"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+sentinel = "7usDJL9mqBuhSJXmtZM2GoFHtWTEqccJJTXYLTxyGtkh"
+
+[programs.devnet]
+sentinel = "7usDJL9mqBuhSJXmtZM2GoFHtWTEqccJJTXYLTxyGtkh"
+
+[programs.mainnet]
+sentinel = "7usDJL9mqBuhSJXmtZM2GoFHtWTEqccJJTXYLTxyGtkh"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "cargo test"
+
+[test]
+startup_wait = 5000
+shutdown_wait = 2000
+
+[test.validator]
+url = "https://api.mainnet-beta.solana.com"
